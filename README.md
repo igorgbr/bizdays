@@ -163,8 +163,11 @@ Bizdays.following(custom, ~D[2026-02-16])
 ```
 
 Holidays can be a list or `MapSet`. Duplicate dates are removed. Custom boundaries
-must stay within 2001–2099, and all supplied holidays must lie within them.
+may use any valid ISO dates, including years outside 2001–2099, and all supplied
+holidays must lie within them. The defaults remain 2001-01-01 through 2099-12-31.
 For a partially covered year, `holidays/2` returns only the available holidays.
+The 2001–2099 limit applies to `Bizdays.ANBIMA.holidays/1`, whose holiday rules
+are defined for that interval.
 
 ## ANBIMA coverage
 
@@ -184,10 +187,24 @@ Future legal changes require a library update.
 
 ## Errors and limits
 
-Operations accept ISO `Date` values, such as `~D[2026-02-13]`, and raise
-`ArgumentError` for invalid dates or dates outside the calendar boundaries.
+Operations accept ISO `Date` values, such as `~D[2026-02-13]`. They raise
+`ArgumentError` for invalid dates and non-date values, and
+`Bizdays.OutOfBoundsError` when a valid date lies outside the calendar boundaries.
+The exception carries `date`, `first_date` and `last_date`, so callers can rescue
+only boundary violations:
+
+```elixir
+try do
+  Bizdays.business_day?(cal, ~D[2100-01-01])
+rescue
+  e in Bizdays.OutOfBoundsError ->
+    {e.date, e.first_date, e.last_date}
+end
+```
+
 Strings, `DateTime` and `NaiveDateTime` are not accepted. A search or offset
-that cannot find a business day within the boundaries also raises.
+that cannot find a business day within the boundaries also raises
+`ArgumentError`.
 
 ## Development
 

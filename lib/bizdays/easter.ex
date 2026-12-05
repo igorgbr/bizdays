@@ -1,12 +1,12 @@
 defmodule Bizdays.Easter do
   @moduledoc """
-  Calculates Gregorian Easter Sunday for the supported years, 2001–2099.
+  Calculates Gregorian Easter Sunday for years from 1583 onwards.
   """
 
   @doc """
   Returns Easter Sunday as an ISO date.
 
-  Raises `ArgumentError` unless `year` is an integer between 2001 and 2099.
+  Raises `ArgumentError` unless `year` is an integer from 1583 onwards.
 
   ## Examples
 
@@ -17,7 +17,7 @@ defmodule Bizdays.Easter do
       ~D[2026-04-05]
   """
   @spec date(integer()) :: Date.t()
-  def date(year) when is_integer(year) and year in 2001..2099 do
+  def date(year) when is_integer(year) and year >= 1583 do
     # Anonymous Gregorian algorithm (Meeus/Jones/Butcher).
     # Source: Jean Meeus, Astronomical Algorithms, 2nd ed., chapter 8.
     # Letter names follow the published algorithm to simplify comparison.
@@ -39,6 +39,6 @@ defmodule Bizdays.Easter do
   end
 
   def date(year) do
-    raise ArgumentError, "expected an integer year between 2001 and 2099, got: #{inspect(year)}"
+    raise ArgumentError, "expected an integer year from 1583 onwards, got: #{inspect(year)}"
   end
 end

@@ -65,10 +65,22 @@ defmodule Bizdays.CalendarTest do
     end
   end
 
-  test "rejects invalid, non-ISO and unsupported dates in all date fields" do
+  test "accepts valid ISO dates outside the ANBIMA year range with explicit boundaries" do
+    calendar =
+      BusinessCalendar.new(
+        first_date: ~D[2000-01-01],
+        last_date: ~D[2100-12-31],
+        holidays: [~D[2000-01-01], ~D[2100-12-31]]
+      )
+
+    assert calendar.first_date == ~D[2000-01-01]
+    assert calendar.last_date == ~D[2100-12-31]
+    assert MapSet.member?(calendar.holidays, ~D[2000-01-01])
+    assert MapSet.member?(calendar.holidays, ~D[2100-12-31])
+  end
+
+  test "rejects invalid and non-ISO dates in all date fields" do
     for date <- [
-          ~D[2000-12-31],
-          ~D[2100-01-01],
           ~N[2026-01-01 00:00:00],
           ~U[2026-01-01 00:00:00Z],
           "2026-01-01",

@@ -10,7 +10,8 @@ defmodule Bizdays do
   integer offsets and adjusts forward when the offset is zero.
 
   Dates must use `Elixir.Calendar.ISO` and fall within the calendar's inclusive bounds.
-  Invalid dates and operations that exceed those bounds raise `ArgumentError`.
+  Invalid dates raise `ArgumentError`; valid dates outside those bounds raise
+  `Bizdays.OutOfBoundsError`.
   """
 
   alias Bizdays.ANBIMA
@@ -43,8 +44,8 @@ defmodule Bizdays do
   Returns whether an ISO date is a business day in the calendar.
 
   A business day is neither a configured weekend day nor a holiday.
-  Raises `ArgumentError` for invalid dates, non-ISO dates, or dates outside
-  the calendar's inclusive boundaries.
+  Raises `ArgumentError` for invalid or non-ISO dates and
+  `Bizdays.OutOfBoundsError` for dates outside the calendar's inclusive boundaries.
 
   ## Examples
 
@@ -141,8 +142,8 @@ defmodule Bizdays do
   This explicit convention can differ from python-bizdays when endpoints
   are not business days.
 
-  Raises `ArgumentError` for invalid or out-of-bounds dates, including when
-  both endpoints are equal.
+  Raises `ArgumentError` for invalid dates and `Bizdays.OutOfBoundsError` for
+  out-of-bounds endpoints, including when both endpoints are equal.
 
   ## Examples
 
@@ -222,7 +223,8 @@ defmodule Bizdays do
   descending list. Equal endpoints return a singleton for a business day,
   or an empty list otherwise. Unlike `count/3`, the start is included.
 
-  Raises `ArgumentError` for invalid or out-of-bounds dates.
+  Raises `ArgumentError` for invalid dates and `Bizdays.OutOfBoundsError` for
+  dates outside the calendar boundaries.
 
   ## Examples
 
@@ -334,8 +336,10 @@ defmodule Bizdays do
 
     if Date.compare(date, calendar.first_date) == :lt or
          Date.compare(date, calendar.last_date) == :gt do
-      raise ArgumentError,
-            "date #{date} is outside calendar boundaries #{calendar.first_date}..#{calendar.last_date}"
+      raise Bizdays.OutOfBoundsError,
+        date: date,
+        first_date: calendar.first_date,
+        last_date: calendar.last_date
     end
   end
 
