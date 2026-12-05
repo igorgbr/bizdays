@@ -110,9 +110,17 @@ defmodule Bizdays.AdjustmentsAndRangesTest do
   test "validates dates before adjustments and enumeration" do
     calendar = Calendar.new(first_date: ~D[2026-01-01], last_date: ~D[2026-12-31])
 
+    for date <- [~D[2025-12-31], ~D[2027-01-01]] do
+      for operation <- [&Bizdays.modified_following/2, &Bizdays.modified_preceding/2] do
+        assert_raise Bizdays.OutOfBoundsError, fn -> operation.(calendar, date) end
+      end
+
+      for {from, to} <- [{date, ~D[2026-01-01]}, {~D[2026-01-01], date}, {date, date}] do
+        assert_raise Bizdays.OutOfBoundsError, fn -> Bizdays.range(calendar, from, to) end
+      end
+    end
+
     for date <- [
-          ~D[2025-12-31],
-          ~D[2027-01-01],
           "2026-01-01",
           nil,
           ~N[2026-01-01 00:00:00],

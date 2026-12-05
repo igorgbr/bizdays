@@ -94,14 +94,10 @@ defmodule Bizdays.BusinessDayTest do
     end
   end
 
-  test "rejects non-ISO, invalid and out-of-bounds dates in all operations" do
+  test "rejects non-ISO and invalid dates in all operations" do
     calendar = Calendar.new(first_date: ~D[2026-01-01], last_date: ~D[2026-12-31])
 
     for date <- [
-          ~D[2000-12-31],
-          ~D[2100-01-01],
-          ~D[2025-12-31],
-          ~D[2027-01-01],
           ~N[2026-02-16 00:00:00],
           ~U[2026-02-16 00:00:00Z],
           "2026-02-16",
@@ -111,6 +107,31 @@ defmodule Bizdays.BusinessDayTest do
         ],
         operation <- [&Bizdays.business_day?/2, &Bizdays.following/2, &Bizdays.preceding/2] do
       assert_raise ArgumentError, fn -> operation.(calendar, date) end
+    end
+  end
+
+  test "raises a dated boundary error for valid dates outside the calendar" do
+    calendar = Calendar.new(first_date: ~D[2026-01-01], last_date: ~D[2026-12-31])
+
+    for {date, direction} <- [{~D[2025-12-31], :lower}, {~D[2027-01-01], :upper}] do
+      error =
+        assert_raise Bizdays.OutOfBoundsError, fn ->
+          Bizdays.business_day?(calendar, date)
+        end
+
+      assert error.date == date
+      assert error.first_date == calendar.first_date
+      assert error.last_date == calendar.last_date
+
+      expected =
+        if direction == :lower do
+          "date 2025-12-31 is outside"
+        else
+          "date 2027-01-01 is outside"
+        end
+
+      assert Exception.message(error) =~ expected
+      assert Exception.message(error) =~ "2026-01-01..2026-12-31"
     end
   end
 

@@ -31,7 +31,7 @@ defmodule Bizdays.Calendar do
     * `:first_date` — inclusive lower bound; defaults to `~D[2001-01-01]`.
     * `:last_date` — inclusive upper bound; defaults to `~D[2099-12-31]`.
 
-  Boundaries must stay within 2001–2099, and every holiday must be within
+  Boundaries may use any valid ISO dates, and every holiday must be within
   those boundaries. Duplicate holidays and weekend days are removed.
   Weekend days are sorted. Raises `ArgumentError` for invalid options.
 
@@ -79,7 +79,7 @@ defmodule Bizdays.Calendar do
   end
 
   defp validate_date!(%Date{calendar: Calendar.ISO, year: year} = date)
-       when year in 2001..2099 do
+       when is_integer(year) do
     case Date.new(year, date.month, date.day) do
       {:ok, _date} -> :ok
       {:error, _reason} -> raise ArgumentError, "expected a valid ISO date, got: #{inspect(date)}"
@@ -87,7 +87,7 @@ defmodule Bizdays.Calendar do
   end
 
   defp validate_date!(date) do
-    raise ArgumentError, "expected an ISO Date within 2001–2099, got: #{inspect(date)}"
+    raise ArgumentError, "expected a valid ISO Date, got: #{inspect(date)}"
   end
 
   defp holidays!(holidays, first_date, last_date)

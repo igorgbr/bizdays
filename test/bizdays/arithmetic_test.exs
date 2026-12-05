@@ -98,9 +98,17 @@ defmodule Bizdays.ArithmeticTest do
       end
     end
 
+    for date <- [~D[2000-12-31], ~D[2100-01-01]] do
+      for n <- [-1, 0, 1] do
+        assert_raise Bizdays.OutOfBoundsError, fn -> Bizdays.add(calendar, date, n) end
+      end
+
+      for {from, to} <- [{date, ~D[2026-01-01]}, {~D[2026-01-01], date}, {date, date}] do
+        assert_raise Bizdays.OutOfBoundsError, fn -> Bizdays.count(calendar, from, to) end
+      end
+    end
+
     for date <- [
-          ~D[2000-12-31],
-          ~D[2100-01-01],
           ~N[2026-01-01 00:00:00],
           ~U[2026-01-01 00:00:00Z],
           "2026-01-01",

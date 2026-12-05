@@ -35,9 +35,15 @@ defmodule Bizdays.EasterTest do
     end
   end
 
+  test "supports Gregorian years outside the ANBIMA range" do
+    assert Easter.date(2000) == ~D[2000-04-23]
+    assert Easter.date(2100) == ~D[2100-03-28]
+    assert Easter.date(1583) == ~D[1583-04-10]
+  end
+
   test "rejects unsupported years and invalid input types" do
-    for year <- [2000, 2100, -1, 2024.0, "2024", nil, ~D[2024-03-31]] do
-      assert_raise ArgumentError, ~r/expected an integer year between 2001 and 2099/, fn ->
+    for year <- [1582, -1, 2024.0, "2024", nil, ~D[2024-03-31]] do
+      assert_raise ArgumentError, ~r/expected an integer year from 1583 onwards/, fn ->
         Easter.date(year)
       end
     end
